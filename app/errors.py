@@ -20,3 +20,13 @@ class Forbidden(DomainError):
 class NotFound(DomainError):
     code = "NOT_FOUND"
     message = "Запись не найдена"
+
+
+class InvalidState(DomainError):
+    code = "INVALID_STATE"
+    message = "Текущий статус брони не позволяет выполнить действие"
+
+
+class InvalidRequest(DomainError):
+    code = "INVALID_REQUEST"
+    message = "Недопустимый параметр запроса"

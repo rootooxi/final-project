@@ -26,7 +26,8 @@ def error_response(status, code, message, details=None, headers=None):
 def register_handlers(app: FastAPI) -> None:
     @app.exception_handler(DomainError)
     async def domain_error(request: Request, exc: DomainError):
-        codes = {"UNAUTHORIZED": 401, "FORBIDDEN": 403, "NOT_FOUND": 404}
+        codes = {"UNAUTHORIZED": 401, "FORBIDDEN": 403, "NOT_FOUND": 404,
+                 "INVALID_STATE": 409, "INVALID_REQUEST": 400}
         status = codes.get(exc.code, 500)
         headers = {"WWW-Authenticate": "Bearer"} if status == 401 else None
         return error_response(status, exc.code, exc.message, headers=headers)
