@@ -3,3 +3,5 @@ pydantic-settings>=2,<3
 SQLAlchemy[asyncio]>=2,<3
 asyncpg
 alembic
+pwdlib[argon2]>=0.3,<1
+PyJWT>=2.10,<3
