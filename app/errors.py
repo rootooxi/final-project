@@ -2,6 +2,22 @@ class DomainError(Exception):
     code = "INTERNAL_ERROR"
     message = "Внутренняя ошибка сервера"
 
+    def __init__(self, code=None, message=None, details=None):
+        if code:
+            self.code = code
+        if message:
+            self.message = message
+        self.details = details or []
+        super().__init__(self.message)
+
+
+class Conflict(DomainError):
+    code = "INVALID_STATE"
+
+
+class ValidationFailed(DomainError):
+    code = "VALIDATION_ERROR"
+
 
 class Unauthorized(DomainError):
     code = "UNAUTHORIZED"

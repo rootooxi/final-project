@@ -3,10 +3,17 @@ from typing import Annotated
 from fastapi import APIRouter, Path, Query, Response
 
 from app.routers.auth import CurrentUser
-from app.schemas.resources import CreateResourceRequest, ResourceList, ResourceResponse
+from app.schemas.resources import CreateResourceRequest, ResourceList, ResourceResponse, AvailabilityResponse
 from app.services import resources
+from app.services import bookings
+from datetime import date
 
 router = APIRouter(prefix="/resources", tags=["resources"])
+
+
+@router.get("/{resource_id}/availability", operation_id="getResourceAvailability", response_model=AvailabilityResponse)
+async def availability(resource_id: Annotated[int, Path(ge=1)], date: date, user: CurrentUser):
+    return await bookings.availability(resource_id, date)
 
 
 @router.post("", status_code=201, operation_id="createResource", response_model=ResourceResponse)

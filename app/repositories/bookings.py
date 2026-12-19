@@ -1,5 +1,39 @@
-from sqlalchemy import select, func
-from app.models import Booking
+from sqlalchemy import select, func, update
+from app.models import Booking, User, Resource, IdempotencyKey
+
+
+async def lock_user(session, user_id):
+    return await session.scalar(select(User).where(User.id == user_id).with_for_update())
+
+
+async def resource(session, resource_id):
+    return await session.get(Resource, resource_id)
+
+
+async def replay(session, user_id, key):
+    return await session.get(IdempotencyKey, (user_id, key))
+
+
+async def active_count(session, user_id, now):
+    return await session.scalar(select(func.count()).select_from(Booking).where(
+        Booking.user_id == user_id, Booking.status.in_(["pending", "confirmed"]), Booking.ends_at > now))
+
+
+async def overlapping(session, resource_id, start, end):
+    return list(await session.scalars(select(Booking).where(
+        Booking.resource_id == resource_id, Booking.status.in_(["pending", "confirmed"]),
+        Booking.starts_at < end, Booking.ends_at > start).order_by(Booking.starts_at)))
+
+
+async def add(session, row):
+    session.add(row)
+    await session.flush()
+    return row
+
+
+async def expire(session, cutoff):
+    await session.execute(update(Booking).where(
+        Booking.status == "pending", Booking.created_at <= cutoff).values(status="cancelled"))
 
 
 async def get(session, booking_id, lock=False):

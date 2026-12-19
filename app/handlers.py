@@ -5,7 +5,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
-from app.errors import DomainError
+from app.errors import DomainError, Conflict, ValidationFailed
 
 
 def error_response(status, code, message, details=None, headers=None):
@@ -28,9 +28,14 @@ def register_handlers(app: FastAPI) -> None:
     async def domain_error(request: Request, exc: DomainError):
         codes = {"UNAUTHORIZED": 401, "FORBIDDEN": 403, "NOT_FOUND": 404,
                  "INVALID_STATE": 409, "INVALID_REQUEST": 400}
-        status = codes.get(exc.code, 500)
+        if isinstance(exc, Conflict):
+            status = 409
+        elif isinstance(exc, ValidationFailed):
+            status = 422
+        else:
+            status = codes.get(exc.code, 500)
         headers = {"WWW-Authenticate": "Bearer"} if status == 401 else None
-        return error_response(status, exc.code, exc.message, headers=headers)
+        return error_response(status, exc.code, exc.message, exc.details, headers=headers)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, exc: RequestValidationError):
